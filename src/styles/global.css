@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant light (&:where(.light, .light *));
+
+/* ---- Design tokens ----------------------------------------------------
+   Palette, typography and shape are ALL tokens. A design direction preset
+   (see skill references/design-directions.md) swaps these values; components
+   never hardcode a hex, a font family, or a corner radius.
+------------------------------------------------------------------------- */
+:root {
+  /* Typography: Syne display and Inter body, imported in BaseLayout. */
+  --t-font-display: "Syne Variable", ui-sans-serif, system-ui, sans-serif;
+  --t-font-body: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* Shape scale: blocky */
+  --t-radius-btn: 4px;
+  --t-radius-card: 8px;
+  --t-radius-field: 4px;
+
+  /* Cyberpunk Dark Mode (Default) */
+  --t-primary: #00f0ff;
+  --t-primary-strong: #00c8d4;
+  --t-primary-contrast: #0b0b0d;
+
+  --t-background: #0b0b0d;
+  --t-surface: #111115;
+  --t-surface-alt: #18181f;
+  --t-ink: #f4f2ee;
+  --t-muted: #93909a;
+  --t-line: #25252e;
+
+  --t-success: #00f0ff;
+  --t-warning-bg: #221510;
+  --t-warning-border: #d48b00;
+  --t-warning-ink: #ffaa00;
+}
+
+.light {
+  --t-primary: #008f9c;
+  --t-primary-strong: #00707b;
+  --t-primary-contrast: #ffffff;
+
+  --t-background: #faf8f5;
+  --t-surface: #ffffff;
+  --t-surface-alt: #f3efe9;
+  --t-ink: #121115;
+  --t-muted: #686470;
+  --t-line: #e2dad0;
+
+  --t-success: #008f9c;
+  --t-warning-bg: #fdf6e3;
+  --t-warning-border: #e8cf8a;
+  --t-warning-ink: #7a5c0e;
+}
+
+@theme inline {
+  --radius-btn: var(--t-radius-btn);
+  --radius-card: var(--t-radius-card);
+  --radius-field: var(--t-radius-field);
+  --color-primary: var(--t-primary);
+  --color-primary-strong: var(--t-primary-strong);
+  --color-primary-contrast: var(--t-primary-contrast);
+  --color-background: var(--t-background);
+  --color-surface: var(--t-surface);
+  --color-surface-alt: var(--t-surface-alt);
+  --color-ink: var(--t-ink);
+  --color-muted: var(--t-muted);
+  --color-line: var(--t-line);
+  --color-success: var(--t-success);
+  --color-warning-bg: var(--t-warning-bg);
+  --color-warning-border: var(--t-warning-border);
+  --color-warning-ink: var(--t-warning-ink);
+}
+
+/* ---- Base ------------------------------------------------------------- */
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  background-color: var(--t-background);
+  color: var(--t-ink);
+  font-family: var(--t-font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Headings carry the display family; per-direction letterform details
+   (letter-spacing, weight, case) are tuned in the components/utilities. */
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--t-font-display);
+}
+
+::selection {
+  background-color: var(--t-primary);
+  color: var(--t-primary-contrast);
+}
+
+/* Visible, branded focus ring — never removed */
+:focus-visible {
+  outline: 2px solid var(--t-primary);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ---- Motion ------------------------------------------------------------
+   All animation uses opacity/transform only (GPU-composited, 60fps) and is
+   fully disabled under prefers-reduced-motion. Content is never hidden
+   without JavaScript: reveal styles apply only when <html> has .js.
+------------------------------------------------------------------------- */
+
+/* Cross-document page transitions (CSS-only; ignored by older browsers) */
+@view-transition {
+  navigation: auto;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hero-zoom {
+  from {
+    transform: scale(1.05);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Load-time entrance (hero) */
+  .anim-rise {
+    animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--rise-delay, 0ms);
+  }
+  .anim-hero-zoom {
+    animation: hero-zoom 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Scroll-triggered reveal (IntersectionObserver adds .is-revealed,
+     then removes the attribute so hover transitions behave normally) */
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .js [data-reveal].is-revealed {
+    opacity: 1;
+    transform: none;
+  }
+}

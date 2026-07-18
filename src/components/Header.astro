@@ -1,0 +1,134 @@
+---
+import { Image } from "astro:assets";
+import logo from "@/assets/logo.png";
+import { pageOrder, routes, useDictionary, type Locale, type PageKey } from "@/i18n";
+import { SITE } from "@/constants/site";
+import Icon from "./Icon.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+
+interface Props {
+  locale: Locale;
+  currentPage: PageKey;
+}
+
+const { locale, currentPage } = Astro.props;
+const t = useDictionary(locale);
+const otherLocale: Locale = locale === "el" ? "en" : "el";
+const switchHref = routes[currentPage][otherLocale];
+---
+
+<header
+  class="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur supports-[backdrop-filter]:bg-surface/75"
+>
+  <div class="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
+    <a
+      href={routes.home[locale]}
+      class="flex shrink-0 items-center gap-2.5 font-bold text-ink"
+      aria-label={t.common.siteName}
+    >
+      <Image
+        src={logo}
+        alt=""
+        width={80}
+        height={80}
+        loading="eager"
+        class="h-10 w-10 rounded-full"
+      />
+      <span class="hidden text-lg leading-tight tracking-tight min-[420px]:block">
+        {t.common.siteName}
+      </span>
+    </a>
+
+    <nav aria-label="Main" class="ml-auto hidden items-center gap-1 lg:flex">
+      {
+        pageOrder.map((key) => (
+          <a
+            href={routes[key][locale]}
+            aria-current={key === currentPage ? "page" : undefined}
+            class:list={[
+              "rounded-btn px-3.5 py-2 text-sm font-medium transition-colors",
+              key === currentPage
+                ? "bg-primary text-primary-contrast"
+                : "text-ink hover:bg-surface-alt",
+            ]}
+          >
+            {t.nav[key]}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="ml-auto flex items-center gap-1 lg:ml-2">
+      <a
+        href={`mailto:${SITE.email}`}
+        class="mr-1 hidden items-center gap-2 rounded-btn border border-line px-3.5 py-2 text-sm font-semibold text-ink transition-colors hover:border-primary hover:text-primary md:inline-flex font-mono"
+      >
+        <Icon name="mail" size={16} />
+        {SITE.email}
+      </a>
+
+      <a
+        href={switchHref}
+        class="inline-flex h-10 items-center justify-center rounded-btn px-3 text-sm font-semibold text-ink transition-colors hover:bg-surface-alt"
+        aria-label={t.common.langSwitch}
+        title={t.common.langSwitch}
+      >
+        {t.common.langSwitchShort}
+      </a>
+
+      <ThemeToggle label={t.common.themeToggle} />
+
+      <button
+        type="button"
+        data-menu-toggle
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label={t.common.menuOpen}
+        class="inline-flex h-10 w-10 items-center justify-center rounded-btn text-ink transition-colors hover:bg-surface-alt lg:hidden"
+      >
+        <Icon name="menu" size={22} class="block [[aria-expanded='true']_&]:hidden" />
+        <Icon name="close" size={22} class="hidden [[aria-expanded='true']_&]:block" />
+      </button>
+    </div>
+  </div>
+
+  <nav
+    id="mobile-menu"
+    aria-label="Mobile"
+    hidden
+    class="border-t border-line bg-surface px-4 py-3 lg:hidden"
+  >
+    <ul class="flex flex-col gap-1">
+      {
+        pageOrder.map((key) => (
+          <li>
+            <a
+              href={routes[key][locale]}
+              aria-current={key === currentPage ? "page" : undefined}
+              class:list={[
+                "block rounded-field px-4 py-3 text-base font-medium",
+                key === currentPage
+                  ? "bg-primary text-primary-contrast"
+                  : "text-ink hover:bg-surface-alt",
+              ]}
+            >
+              {t.nav[key]}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+  const menu = document.getElementById("mobile-menu");
+  if (toggle && menu) {
+    toggle.addEventListener("click", () => {
+      const isOpen = toggle.getAttribute("aria-expanded") === "true";
+      toggle.setAttribute("aria-expanded", String(!isOpen));
+      menu.hidden = isOpen;
+    });
+  }
+</script>

@@ -1,0 +1,207 @@
+---
+import { Image } from "astro:assets";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import FeatureCard from "@/components/FeatureCard.astro";
+import Gallery from "@/components/Gallery.astro";
+import NoticeBox from "@/components/NoticeBox.astro";
+import Icon from "@/components/Icon.astro";
+import { routes, useDictionary, type Locale } from "@/i18n";
+import { SITE } from "@/constants/site";
+import heroImage from "@/assets/photos/hero.jpg";
+import profileImage from "@/assets/photos/photo-10.jpg";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useDictionary(locale);
+---
+
+<BaseLayout locale={locale} page="home">
+  {/* Cyberpunk Grid Background */}
+  <div 
+    class="absolute inset-x-0 top-0 -z-20 h-[1000px] bg-[linear-gradient(to_right,rgba(0,240,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,240,255,0.03)_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]"
+    aria-hidden="true"
+  ></div>
+
+  {/* Hero: Split Layout */}
+  <section class="relative min-h-[85vh] flex items-center py-12 lg:py-24 border-b border-line">
+    <div class="mx-auto max-w-6xl w-full px-4 sm:px-6 grid gap-12 lg:grid-cols-12 lg:items-center">
+      {/* Text Info */}
+      <div class="lg:col-span-7 flex flex-col justify-center">
+        <div class="anim-rise inline-flex items-center gap-2 border border-primary/20 bg-primary/5 px-3 py-1 rounded-sm w-fit text-xs font-bold uppercase tracking-widest text-primary">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+          </span>
+          {t.home.heroKicker}
+        </div>
+        <h1
+          class="anim-rise mt-6 font-display text-5xl font-extrabold tracking-tight text-ink sm:text-6xl xl:text-7xl uppercase leading-none"
+          style="--rise-delay: 100ms"
+        >
+          {t.home.heroTitle}
+        </h1>
+        <p
+          class="anim-rise mt-6 max-w-2xl text-base leading-relaxed text-muted sm:text-lg"
+          style="--rise-delay: 200ms"
+        >
+          {t.home.heroSubtitle}
+        </p>
+        <div class="anim-rise mt-8 flex flex-wrap gap-4" style="--rise-delay: 300ms">
+          <a
+            href="#portfolio"
+            class="inline-flex items-center gap-2 rounded-btn bg-primary px-7 py-3.5 text-sm font-bold text-primary-contrast transition-all hover:bg-primary-strong hover:shadow-[0_0_15px_rgba(0,240,255,0.4)] cursor-pointer"
+          >
+            {t.common.primaryCta}
+            <Icon name="arrow-right" size={16} />
+          </a>
+          <a
+            href={`mailto:${SITE.email}`}
+            class="inline-flex items-center gap-2 rounded-btn border border-line bg-surface/20 px-7 py-3.5 text-sm font-bold text-ink backdrop-blur-sm transition-colors hover:bg-surface-alt/40 cursor-pointer"
+          >
+            <Icon name="mail" size={16} />
+            {SITE.email}
+          </a>
+        </div>
+      </div>
+
+      {/* Hero Image (Cyber Samurai) */}
+      <div class="lg:col-span-5 relative group" style="animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: 150ms;">
+        {/* Glow effect */}
+        <div class="absolute -inset-1 rounded-card bg-primary/20 blur opacity-70 group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
+        <div class="relative overflow-hidden rounded-card border border-line bg-surface aspect-[4/5] sm:aspect-[4/3] lg:aspect-[4/5]">
+          <Image
+            src={heroImage}
+            alt={t.home.heroImageAlt}
+            widths={[480, 800]}
+            sizes="(max-width: 640px) 100vw, 40vw"
+            loading="eager"
+            fetchpriority="high"
+            class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-103"
+          />
+          {/* Tech layout box */}
+          <div class="absolute bottom-4 left-4 bg-background/90 backdrop-blur-sm border border-line p-3 rounded-sm text-[10px] font-mono text-muted">
+            <p class="text-primary font-bold">PROJECT_01 // AEGIS</p>
+            <p>DESIGN: CYBER_SAMURAI</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* Profile / About Section (Alternating split layout) */}
+  <section class="border-b border-line bg-surface-alt/10">
+    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24 grid gap-12 lg:grid-cols-12 lg:items-start">
+      {/* Portrait Photo */}
+      <div class="lg:col-span-5 relative group" data-reveal>
+        <div class="absolute -inset-1 rounded-card bg-primary/10 blur opacity-50 group-hover:opacity-85 transition duration-1000"></div>
+        <div class="relative overflow-hidden rounded-card border border-line bg-surface aspect-[3/4]">
+          <Image
+            src={profileImage}
+            alt={t.home.heroImageAlt}
+            widths={[480, 800]}
+            sizes="(max-width: 640px) 100vw, 40vw"
+            loading="lazy"
+            class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-103"
+          />
+          <div class="absolute top-4 right-4 bg-background/90 backdrop-blur-sm border border-line px-3 py-1 rounded-sm text-[10px] font-mono text-primary font-bold">
+            ARTIST_PROFILE
+          </div>
+        </div>
+      </div>
+
+      {/* Biography and Technical Skills */}
+      <div class="lg:col-span-7" data-reveal style="--reveal-delay: 100ms;">
+        <span class="text-xs font-bold uppercase tracking-widest text-primary">{locale === "el" ? "ΒΙΟΓΡΑΦΙΚΟ" : "BIOGRAPHY"}</span>
+        <h2 class="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl uppercase">
+          {t.home.introTitle}
+        </h2>
+        <p class="mt-6 text-base leading-relaxed text-muted whitespace-pre-line">
+          {t.home.introBody}
+        </p>
+
+        {/* Software & Specialties tag box */}
+        <div class="mt-8 border-t border-line pt-6">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-ink mb-4">{locale === "el" ? "Λογισμικό & Εργαλεία" : "Software & Pipeline"}</h3>
+          <div class="flex flex-wrap gap-2">
+            {["Adobe Photoshop", "Blender", "ZBrush", "Substance Painter", "Unreal Engine 5"].map((tool) => (
+              <span class="rounded-sm border border-line bg-surface px-3 py-1.5 text-xs font-mono text-ink">
+                {tool}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* Specialties Features Grid */}
+  <section class="border-b border-line">
+    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
+      <div class="max-w-2xl">
+        <span class="text-xs font-bold uppercase tracking-widest text-primary">{locale === "el" ? "ΕΞΕΙΔΙΚΕΥΣΗ" : "CORE SPECIALTIES"}</span>
+        <h2 class="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl uppercase">
+          {locale === "el" ? "ΤΕΧΝΙΚΟ ΟΠΛΟΣΤΑΣΙΟ" : "Technical Arsenal"}
+        </h2>
+      </div>
+      <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          t.home.features.map((feature, index) => (
+            <div data-reveal style={`--reveal-delay: ${(index % 3) * 80}ms`} class="h-full">
+              <FeatureCard icon={feature.icon} title={feature.title} text={feature.text} />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* Portfolio Gallery */}
+  <section id="portfolio" class="border-b border-line bg-surface-alt/5 scroll-mt-16">
+    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
+      <div class="max-w-2xl mb-12">
+        <span class="text-xs font-bold uppercase tracking-widest text-primary">{locale === "el" ? "PORTFOLIO" : "SHOWCASE"}</span>
+        <h2 class="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl uppercase">
+          {t.home.galleryTitle}
+        </h2>
+      </div>
+      <Gallery locale={locale} />
+    </div>
+  </section>
+
+  {/* Bottom CTA & Availability Badge */}
+  <section class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
+    <div class="grid gap-12 lg:grid-cols-[1.3fr_1fr] lg:items-center">
+      <div data-reveal>
+        <span class="text-xs font-bold uppercase tracking-widest text-primary">{locale === "el" ? "ΣΥΝΕΡΓΑΣΙΑ" : "COLLABORATION"}</span>
+        <h2 class="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl uppercase">
+          {t.home.ctaTitle}
+        </h2>
+        <p class="mt-4 max-w-xl text-base leading-relaxed text-muted">
+          {t.home.ctaBody}
+        </p>
+        <div class="mt-8 flex flex-wrap gap-4">
+          <a
+            href={routes.contact[locale]}
+            class="inline-flex items-center gap-2 rounded-btn bg-primary px-7 py-3.5 text-sm font-bold text-primary-contrast transition-all hover:bg-primary-strong hover:shadow-[0_0_15px_rgba(0,240,255,0.4)] cursor-pointer"
+          >
+            <Icon name="mail" size={16} />
+            {t.common.sendMessage}
+          </a>
+          <a
+            href={`mailto:${SITE.email}`}
+            class="inline-flex items-center gap-2 rounded-btn border border-line bg-surface/20 px-7 py-3.5 text-sm font-bold text-ink backdrop-blur-sm transition-colors hover:bg-surface-alt/40 cursor-pointer"
+          >
+            <Icon name="mail" size={16} />
+            {locale === "el" ? "Αποστολή Email" : "Email Directly"}
+          </a>
+        </div>
+      </div>
+      
+      <div data-reveal style="--reveal-delay: 150ms;">
+        <NoticeBox locale={locale} />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,21 @@
+---
+import { useDictionary, type Locale } from "@/i18n";
+import Icon from "./Icon.astro";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useDictionary(locale);
+---
+
+<div
+  role="note"
+  class="flex gap-3 rounded-card border border-warning-border bg-warning-bg p-4 text-warning-ink"
+>
+  <Icon name="clock" size={20} class="mt-0.5 shrink-0" />
+  <div>
+    <p class="text-sm font-bold">{t.common.noticeTitle}</p>
+    <p class="mt-1 text-sm leading-relaxed">{t.common.noticeBody}</p>
+  </div>
+</div>

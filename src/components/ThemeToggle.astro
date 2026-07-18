@@ -1,0 +1,33 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  aria-label={label}
+  title={label}
+  class="inline-flex h-10 w-10 items-center justify-center rounded-btn text-ink transition-colors hover:bg-surface-alt"
+>
+  <Icon name="sun" size={20} class="block light:hidden" />
+  <Icon name="moon" size={20} class="hidden light:block" />
+</button>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]");
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const isLight = document.documentElement.classList.toggle("light");
+      try {
+        localStorage.setItem("theme", isLight ? "light" : "dark");
+      } catch {
+        /* private browsing — theme just won't persist */
+      }
+    });
+  });
+</script>

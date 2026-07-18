@@ -1,0 +1,141 @@
+---
+import "@fontsource-variable/syne/index.css";
+import "@fontsource-variable/inter/index.css";
+import "@/styles/global.css";
+import { routes, useDictionary, type Locale, type PageKey } from "@/i18n";
+import { SITE } from "@/constants/site";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import CtaBar from "@/components/CtaBar.astro";
+import ogImage from "@/assets/photos/hero.jpg";
+
+interface Props {
+  locale: Locale;
+  page: PageKey;
+}
+
+const { locale, page } = Astro.props;
+const t = useDictionary(locale);
+const meta = t.meta[page];
+
+const canonical = new URL(routes[page][locale], SITE.url).href;
+const alternateEl = new URL(routes[page].el, SITE.url).href;
+const alternateEn = new URL(routes[page].en, SITE.url).href;
+const ogImageUrl = new URL(ogImage.src, SITE.url).href;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Renzo Kaelen",
+  alternateName: "Ρένζο Κέλεν",
+  description: t.meta.home.description,
+  url: SITE.url,
+  email: SITE.email,
+  image: ogImageUrl,
+  sameAs: [
+    SITE.social.artstation,
+    SITE.social.cara,
+    SITE.social.twitter,
+    SITE.social.discord,
+  ].filter(Boolean),
+};
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{meta.title}</title>
+    <meta name="description" content={meta.description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="el" href={alternateEl} />
+    <link rel="alternate" hreflang="en" href={alternateEn} />
+    <link rel="alternate" hreflang="x-default" href={alternateEl} />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="generator" content={Astro.generator} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={t.common.siteName} />
+    <meta property="og:title" content={meta.title} />
+    <meta property="og:description" content={meta.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:locale" content={locale === "el" ? "el_GR" : "en_US"} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={meta.title} />
+    <meta name="twitter:description" content={meta.description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <meta name="theme-color" content="#faf8f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)" />
+
+    {page === "home" && (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    )}
+
+    <!-- Theme init: runs before paint to avoid a flash of the wrong theme.
+         Also flags JS availability (.js) so reveal animations only hide
+         content when a script is guaranteed to reveal it again. -->
+    <script is:inline>
+      (function () {
+        document.documentElement.classList.add("js");
+        try {
+          var stored = localStorage.getItem("theme");
+          var light =
+            stored === "light" ||
+            (!stored && window.matchMedia("(prefers-color-scheme: light)").matches);
+          if (light) document.documentElement.classList.add("light");
+        } catch (e) {
+          /* no-op */
+        }
+      })();
+    </script>
+  </head>
+  <body class="min-h-dvh bg-background text-ink antialiased">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-btn focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-contrast"
+    >
+      {t.common.skipToContent}
+    </a>
+
+    <Header locale={locale} currentPage={page} />
+
+    <main id="main" class="pb-20 md:pb-0">
+      <slot />
+    </main>
+
+    <Footer locale={locale} />
+    <CtaBar locale={locale} />
+
+    <script>
+      // Scroll reveal: ~0.5 KB, opacity/transform only, disabled with
+      // prefers-reduced-motion. After revealing, the data attribute is
+      // removed so hover transitions on the same element behave normally.
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const targets = document.querySelectorAll<HTMLElement>("[data-reveal]");
+
+      if (reduced || !("IntersectionObserver" in window)) {
+        targets.forEach((el) => el.removeAttribute("data-reveal"));
+      } else if (targets.length > 0) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              const el = entry.target as HTMLElement;
+              observer.unobserve(el);
+              el.classList.add("is-revealed");
+              const delay =
+                Number.parseInt(el.style.getPropertyValue("--reveal-delay"), 10) || 0;
+              window.setTimeout(() => el.removeAttribute("data-reveal"), delay + 700);
+            }
+          },
+          { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+        );
+        targets.forEach((el) => observer.observe(el));
+      }
+    </script>
+  </body>
+</html>

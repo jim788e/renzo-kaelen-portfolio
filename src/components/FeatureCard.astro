@@ -1,0 +1,23 @@
+---
+import type { IconName } from "@/types/icons";
+import Icon from "./Icon.astro";
+
+interface Props {
+  icon: IconName;
+  title: string;
+  text: string;
+}
+const { icon, title, text } = Astro.props;
+---
+
+<article
+  class="rounded-card border border-line bg-surface p-6 transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-md"
+>
+  <span
+    class="inline-flex h-11 w-11 items-center justify-center rounded-field bg-primary/10 text-primary"
+  >
+    <Icon name={icon} size={22} />
+  </span>
+  <h3 class="mt-4 text-base font-semibold text-ink">{title}</h3>
+  <p class="mt-2 text-sm leading-relaxed text-muted">{text}</p>
+</article>

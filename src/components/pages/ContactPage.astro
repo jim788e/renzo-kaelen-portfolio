@@ -1,0 +1,117 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import ContactForm from "@/components/ContactForm.astro";
+import NoticeBox from "@/components/NoticeBox.astro";
+import Icon from "@/components/Icon.astro";
+import { useDictionary, type Locale } from "@/i18n";
+import { SITE } from "@/constants/site";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useDictionary(locale);
+---
+
+<BaseLayout locale={locale} page="contact">
+  <section class="mx-auto max-w-6xl px-4 pb-4 pt-14 sm:px-6 lg:pt-20">
+    <h1 class="anim-rise max-w-3xl text-4xl font-extrabold tracking-tight text-ink sm:text-5xl uppercase font-display">
+      {t.contact.title}
+    </h1>
+    <p
+      class="anim-rise mt-4 max-w-2xl text-base leading-relaxed text-muted"
+      style="--rise-delay: 100ms"
+    >
+      {t.contact.intro}
+    </p>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <div class="grid gap-8 lg:grid-cols-12">
+      {/* Left Column: Contact Methods & Social Networks */}
+      <div class="lg:col-span-5 flex flex-col gap-6" data-reveal>
+        {/* Email Card */}
+        <article class="rounded-card border border-line bg-surface p-6 shadow-sm">
+          <span class="inline-flex h-11 w-11 items-center justify-center rounded-field bg-primary/10 text-primary">
+            <Icon name="mail" size={22} />
+          </span>
+          <h2 class="mt-4 font-display font-bold text-lg text-ink uppercase tracking-wide">{t.contact.emailTitle}</h2>
+          <p class="mt-1 text-sm text-muted">
+            {locale === "el" ? "Για προτάσεις, συμβόλαια ή ερωτήσεις:" : "For project proposals, contract inquiries, or general questions:"}
+          </p>
+          <a
+            href={`mailto:${SITE.email}`}
+            class="mt-4 inline-block font-mono text-base font-bold text-primary hover:underline"
+          >
+            {SITE.email}
+          </a>
+        </article>
+
+        {/* Socials & Networks Card */}
+        <article class="rounded-card border border-line bg-surface p-6 shadow-sm">
+          <span class="inline-flex h-11 w-11 items-center justify-center rounded-field bg-primary/10 text-primary">
+            <Icon name="users" size={22} />
+          </span>
+          <h2 class="mt-4 font-display font-bold text-lg text-ink uppercase tracking-wide">{t.contact.messagingTitle}</h2>
+          <p class="mt-1 text-sm text-muted">
+            {locale === "el" ? "Ακολουθήστε με στα καλλιτεχνικά δίκτυα:" : "Find me and follow my work across creative networks:"}
+          </p>
+          <div class="mt-6 grid grid-cols-2 gap-3">
+            <a
+              href={SITE.social.artstation}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-2 rounded-btn border border-line bg-surface-alt/25 px-4 py-2.5 text-xs font-bold text-ink transition-colors hover:border-primary hover:text-primary"
+            >
+              <Icon name="artstation" size={14} />
+              ArtStation
+            </a>
+            <a
+              href={SITE.social.cara}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-2 rounded-btn border border-line bg-surface-alt/25 px-4 py-2.5 text-xs font-bold text-ink transition-colors hover:border-primary hover:text-primary"
+            >
+              <Icon name="cara" size={14} />
+              Cara
+            </a>
+            <a
+              href={SITE.social.twitter}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-2 rounded-btn border border-line bg-surface-alt/25 px-4 py-2.5 text-xs font-bold text-ink transition-colors hover:border-primary hover:text-primary"
+            >
+              <Icon name="twitter" size={14} />
+              X / Twitter
+            </a>
+            <a
+              href={SITE.social.discord}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-2 rounded-btn border border-line bg-surface-alt/25 px-4 py-2.5 text-xs font-bold text-ink transition-colors hover:border-primary hover:text-primary"
+            >
+              <Icon name="discord" size={14} />
+              Discord
+            </a>
+          </div>
+        </article>
+
+        {/* Notice Box */}
+        <NoticeBox locale={locale} />
+      </div>
+
+      {/* Right Column: Contact Form */}
+      <div class="lg:col-span-7" data-reveal style="--reveal-delay: 80ms">
+        <div class="rounded-card border border-line bg-surface p-6 sm:p-8 shadow-sm">
+          <h2 class="font-display text-2xl font-bold tracking-tight text-ink uppercase">{t.contact.formTitle}</h2>
+          <p class="mt-2 text-sm leading-relaxed text-muted">{t.contact.formIntro}</p>
+          <div class="mt-8">
+            <ContactForm locale={locale} />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="pb-16 lg:pb-24"></div>
+</BaseLayout>

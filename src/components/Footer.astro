@@ -1,0 +1,114 @@
+---
+import { pageOrder, routes, useDictionary, type Locale } from "@/i18n";
+import { SITE } from "@/constants/site";
+import Icon from "./Icon.astro";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useDictionary(locale);
+const year = new Date().getFullYear();
+
+interface SocialLink {
+  readonly name: "artstation" | "cara" | "twitter" | "discord";
+  readonly href: string;
+  readonly label: string;
+}
+
+const socials: readonly SocialLink[] = (
+  [
+    { name: "artstation", href: SITE.social.artstation, label: "ArtStation" },
+    { name: "cara", href: SITE.social.cara, label: "Cara" },
+    { name: "twitter", href: SITE.social.twitter, label: "X (Twitter)" },
+    { name: "discord", href: SITE.social.discord, label: "Discord" },
+  ] as const
+).filter((s) => s.href && s.href.startsWith("http"));
+---
+
+<footer class="border-t border-line bg-surface">
+  <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-3">
+    <div>
+      <p class="text-lg font-bold text-ink uppercase font-display tracking-wide">{t.common.siteName}</p>
+      <p class="mt-2 max-w-xs text-sm leading-relaxed text-muted">
+        {t.common.tagline}
+      </p>
+      <div class="mt-4 flex gap-2">
+        {
+          socials.map((s) => (
+            <a
+              href={s.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${t.common.followUs}: ${s.label}`}
+              class="inline-flex h-10 w-10 items-center justify-center rounded-btn border border-line text-muted transition-all hover:border-primary hover:text-primary hover:shadow-[0_0_8px_rgba(0,240,255,0.15)] cursor-pointer"
+            >
+              <Icon name={s.name} size={18} />
+            </a>
+          ))
+        }
+      </div>
+    </div>
+
+    <nav aria-label="Footer Navigation">
+      <h3 class="font-bold text-ink uppercase tracking-wider text-xs mb-3">{locale === "el" ? "Πλοήγηση" : "Navigation"}</h3>
+      <ul class="flex flex-col gap-2">
+        {
+          pageOrder.map((key) => (
+            <li>
+              <a
+                href={routes[key][locale]}
+                class="text-sm text-muted transition-colors hover:text-primary"
+              >
+                {t.nav[key]}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex flex-col gap-3 text-sm text-muted">
+      <h3 class="font-bold text-ink uppercase tracking-wider text-xs">{locale === "el" ? "Επικοινωνία" : "Contact"}</h3>
+      <a
+        href={`mailto:${SITE.email}`}
+        class="inline-flex items-center gap-2 transition-colors hover:text-primary font-mono"
+      >
+        <Icon name="mail" size={16} />
+        {SITE.email}
+      </a>
+      <p class="inline-flex items-center gap-2">
+        <Icon name="map-pin" size={16} class="shrink-0" />
+        {t.common.address}
+      </p>
+      <p class="inline-flex items-center gap-2 text-primary font-semibold">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+        </span>
+        {t.common.noticeBody}
+      </p>
+    </div>
+  </div>
+
+  {/* Copyright + site credit. The credit line is FIXED across every project
+       built with this template — keep it exactly as is. */}
+  <div class="border-t border-line">
+    <div
+      class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-y-2 px-4 pt-5 pb-24 text-xs text-muted sm:px-6 md:pb-5"
+    >
+      <p>© {year} {t.common.siteName}. {t.common.footerRights}</p>
+      <p>
+        {t.common.footerCredit}{" "}
+        <a
+          href={SITE.credit.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="transition-colors hover:text-primary font-semibold"
+        >
+          {SITE.credit.name}
+        </a>
+      </p>
+    </div>
+  </div>
+</footer>

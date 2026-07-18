@@ -1,0 +1,47 @@
+# AGENTS.md — {{SITE_NAME_EN}} website
+
+Bilingual (EL default / EN) static marketing site for {{SITE_NAME_EN}}, {{ONE_LINE_BUSINESS_DESCRIPTION}}.
+
+## Stack
+
+Astro (static output) + Tailwind CSS 4 (via `@tailwindcss/vite`) + TypeScript strict. No client framework — the only shipped JS is the theme toggle, mobile menu, contact form submit and the scroll-reveal observer. Keep it that way.
+
+## Commands
+
+```bash
+npm run dev      # dev server at localhost:4321
+npm run build    # production build → dist/
+npm run check    # astro check (must stay at 0 errors/warnings)
+```
+
+## Architecture
+
+- `src/pages/` — thin route files only (3 lines each). Greek at `/`, English at `/en/`. Real markup lives in `src/components/pages/*Page.astro`, one shared component per page rendered for both locales.
+- `src/i18n/el.ts` + `en.ts` — ALL user-facing text. Typed by `src/i18n/types.ts` (`Dictionary`). **Any text change must be made in BOTH files.** Route slugs map in `src/i18n/index.ts`.
+- `src/constants/site.ts` — phones, Viber/WhatsApp links, email, socials, map coords, Web3Forms key, and the FIXED site credit (do not change).
+- `src/constants/gallery.ts` — gallery photos + per-locale alt text. Photos live in `src/assets/photos/`.
+- Colors: semantic tokens only (`bg-surface`, `text-ink`, `text-muted`, `border-line`, `bg-primary`, ...) defined in `src/styles/global.css`. Never hardcode hex in components. Dark mode = `.dark` class on `<html>`.
+
+## Design brief (chosen with the owner — every visual change must fit it)
+
+{{DESIGN_BRIEF_5_TO_8_LINES}}
+
+## Business rules (owner decisions — don't change without asking)
+
+{{BUSINESS_RULES_BULLETS}}
+- The footer credit line ("Design & Development by Dimitris Misios") is fixed and must never be removed.
+- No em dashes (—) in user-facing copy, either language; en dash (–) only for ranges.
+
+## Conventions
+
+- Performance first: static rendering, no `client:load`, no new dependencies without strong justification, lazy-load below-the-fold images, Lighthouse ≥ 95 all categories.
+- Motion: zero-dependency system in `global.css` + BaseLayout observer script. `anim-rise`/`anim-hero-zoom` for load-time entrances, `data-reveal` (+ optional `--reveal-delay`) for scroll reveals, `@view-transition` for page fades. Opacity/transform only; everything respects `prefers-reduced-motion`; content must never stay hidden without JS. No animation libraries.
+- Mobile-first responsive; keyboard/screen-reader accessible; never remove focus outlines.
+- One `<h1>` per page; heading levels never skip.
+- TypeScript strict, no `any`. Component props always typed via `interface Props`.
+
+## Pending before launch
+
+1. Web3Forms access key is a placeholder in `src/constants/site.ts` — register {{BUSINESS_EMAIL}} at web3forms.com and paste the real key.
+2. Confirm final domain matches `site` in `astro.config.mjs`.
+3. Source of truth: GitHub repo on `main`. The owner deploys from git via his hosting dashboard (build `npm run build`, output `dist`, branch `main`; security headers + caching via `public/_headers`, with `vercel.json`/`netlify.toml` as fallbacks).
